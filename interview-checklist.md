@@ -37,14 +37,18 @@ For each question, write two or three sentences in your own words, with one real
 
 1.  
 Module 1: The architecture starts with the EMPLOYEE, then the CHAT AGENT, then the GUARDRAIL, then the AGENT LOOP, which consists of the AI MODEL, the KNOWLEDGE HANDBOOK, and the CODE. Here, this takes help from CODING RULES and HUMAN APPROVAL. Later, it feeds to RECORDS. This whole system comes under the AI G.U.I.D.E.
-    2.
+    2.  
+Module 2: We can always check the citations to manually verify the AI results.
     3.
     4.  
 Module 1: If API fails, we return the error which is handled by handler.py file. We write a generic line which is already going to be described by the handler.py file. Some common errors are when multiple people using same WIFI network sending requests. Here, Gemini feels like a DDOS attack. So switching to Mobile Hotspot will fix the error of handling too many requests.
     5.  
 Module 1: Only the made up data goes in to the model. Data like the API keys which are supposed to be secret NEVER go into the model, they are safe.
-    6.
+    6.  
+Module 2: Depends on the RAG Retrieval Augmented Generation daat structure. It tries to match which vector closely matches based on various parameter, for exmple the finnacledesk used around 3000 vectors / parameters.
     7.  
-Module 1: One answer costs tokens (smallest unit of text). Here, output tokens cost more than input tokens. The time taken is the total time for the response which also includes any retries.
+Module 1: One answer costs tokens (smallest unit of text). Here, output tokens cost more than input tokens. The time taken is the total time for the response which also includes any retries.  
+Module 2: I dk what RAG costs. But the handbook vector matching takes time which wasn't there in Module 1. And total of 5 paassages here.
     8.  
 Module 1: We wanted to add just one feature - the Gemini Call. For that, we needed to write down Functional Requirements and Guardrails. So one functionality produced so many features/guardrails to consider. We cloned the pre-existing Git repository into out local machine. We then made the necessary changes, documented the requirements, created an execution plan, an implementation plan, and then with the help of our companion Kiro, made the necessary changes and ran the tests. All the tests passed except one, which was skipped. We then committed to the repo with label Module 1 something. We created own repository (name: finnacledesk) on our own GitHub account and committed and pushed the tags. To finish off, we typed answers to interview questions, which are also going to be pushed into our GitHub repo.
+Module 2: We had to build a RAG based system which would return the most relevant rule along with its calculated score and citations. The basic flow is that you have a big Document, then you break it into RULES/CHUNKS and then create vector for each chunk. Now, you convert given customer order into numerical values between 0 and 1. Then map the order with each rule and return the TOP-K results. Here, we did not use the threshold to discard the irrelevant results. We also did citations part which returns where the rule is in the document, so easy to verify.
