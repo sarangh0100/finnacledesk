@@ -35,11 +35,16 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1.
-2.
-3.
-4.
-5.
-6.
-7.
-8.
+1.  
+Module 1: The architecture starts with the EMPLOYEE, then the CHAT AGENT, then the GUARDRAIL, then the AGENT LOOP, which consists of the AI MODEL, the KNOWLEDGE HANDBOOK, and the CODE. Here, this takes help from CODING RULES and HUMAN APPROVAL. Later, it feeds to RECORDS. This whole system comes under the AI G.U.I.D.E.
+    2.
+    3.
+    4.  
+Module 1: If API fails, we return the error which is handled by handler.py file. We write a generic line which is already going to be described by the handler.py file. Some common errors are when multiple people using same WIFI network sending requests. Here, Gemini feels like a DDOS attack. So switching to Mobile Hotspot will fix the error of handling too many requests.
+    5.  
+Module 1: Only the made up data goes in to the model. Data like the API keys which are supposed to be secret NEVER go into the model, they are safe.
+    6.
+    7.  
+Module 1: One answer costs tokens (smallest unit of text). Here, output tokens cost more than input tokens. The time taken is the total time for the response which also includes any retries.
+    8.  
+Module 1: We wanted to add just one feature - the Gemini Call. For that, we needed to write down Functional Requirements and Guardrails. So one functionality produced so many features/guardrails to consider. We cloned the pre-existing Git repository into out local machine. We then made the necessary changes, documented the requirements, created an execution plan, an implementation plan, and then with the help of our companion Kiro, made the necessary changes and ran the tests. All the tests passed except one, which was skipped. We then committed to the repo with label Module 1 something. We created own repository (name: finnacledesk) on our own GitHub account and committed and pushed the tags. To finish off, we typed answers to interview questions, which are also going to be pushed into our GitHub repo.
