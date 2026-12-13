@@ -46,6 +46,7 @@ Module 2: We can always check the citations to manually verify the AI results.
 3.
 Module 3a: The agent is not able to view another employee id's claims. It is not going to get that input only. Handled outside the agent loop with the help of GuardRail, which enforces the tool funciton we wrote the body of. The function get_my_expense_claims was used here.
 Module 3b: Agent not allowed to fetch someone else's data, same as the module 3a. We added a limit of 4 AI calls.
+Module 4: Agent is not allowed to approve or reject on its own. It tells whether the rules are passed/rejected. You can only decide the claim as approvable, and if any rule(s) get violated, then passed on to the manager so he/she can review it themselves.
 
 4.
 Module 1: If API fails, we return the error which is handled by handler.py file. We write a generic line which is already going to be described by the handler.py file. Some common errors are when multiple people using same WIFI network sending requests. Here, Gemini feels like a DDOS attack. So switching to Mobile Hotspot will fix the error of handling too many requests.
@@ -57,15 +58,18 @@ Module 3a: The data of the employee, the expense claims etc.
  6.
 Module 2: Depends on the RAG Retrieval Augmented Generation daat structure. It tries to match which vector closely matches based on various parameter, for exmple the finnacledesk used around 3000 vectors / parameters.
 Module 3b: This uses Lang Graph state graph.
+Module 4: Just normal if-then-else blocks in the claim_rules.py file. And normal for loops used.
    
  7.
 Module 1: One answer costs tokens (smallest unit of text). Here, output tokens cost more than input tokens. The time taken is the total time for the response which also includes any retries.  
 Module 2: I dk what RAG costs. But the handbook vector matching takes time which wasn't there in Module 1. And total of 5 paassages here.
 Module 3a: 
 Module 3b: 
+Module 4: The image scanning takes the longest time to process. The claim evaluation cost isn't much, as the claim_rules is evaluated in python code itself, so few milliseconds.
  
+8.
 Moule 1: We wanted to add just one feature - the Gemini Call. For that, we needed to write down Functional Requirements and Guardrails. So one functionality produced so many features/guardrails to consider. We cloned the pre-existing Git repository into out local machine. We then made the necessary changes, documented the requirements, created an execution plan, an implementation plan, and then with the help of our companion Kiro, made the necessary changes and ran the tests. All the tests passed except one, which was skipped. We then committed to the repo with label Module 1 something. We created own repository (name: finnacledesk) on our own GitHub account and committed and pushed the tags. To finish off, we typed answers to interview questions, which are also going to be pushed into our GitHub repo.
 Module 2: We had to build a RAG based system which would return the most relevant rule along with its calculated score and citations. The basic flow is that you have a big Document, then you break it into RULES/CHUNKS and then create vector for each chunk. Now, you convert given customer order into numerical values between 0 and 1. Then map the order with each rule and return the TOP-K results. Here, we did not use the threshold to discard the irrelevant results. We also did citations part which returns where the rule is in the document, so easy to verify.
-
 Module 3a: We built the actual function, the get_expense_claims function which we decorated using @mcptool. So now the handling is done on the code part itself, not the AI model.
 Module 3b: We wrote into guard.py and agent.py. We handled max AI calls to 4, also made sure an employee can only read its own data, cannot view someone else's data. We got the Guard outside of the agent loop, so the AI model never gets another employee's data as input.
+Module 4: We built tha claim_rules.py file into the system so that FinnacleDesk is able to read through the images and then also evaluate on the claims, with 3 rules : Duplicate, Grade Limit, 30 Day Limit.
