@@ -10,19 +10,39 @@
 
 import os
 import time
+from asyncio import Lock
 
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+from google.genai.errors import ClientError
 from langsmith import traceable
 from mcp import ClientSession
-from tenacity import retry, stop_after_attempt, wait_exponential
+from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential
 
 from mcp_runtime import call_tool  # noqa: F401  (re-exported for the agent)
 
 load_dotenv()
 
 MODEL_NAME = "gemini-3.5-flash-lite"
+
+# Reuse the same client instance across calls to avoid connection overhead
+_client = None
+_rate_limit_lock = Lock()
+_last_call_time = 0
+_min_interval_seconds = 1.0  # Minimum time between API calls to avoid rate limiting
+
+
+def _get_client():
+    """Get or create the Gemini client singleton."""
+    global _client
+    if _client is None:
+        api_key = os.getenv("GEMINI_API_KEY")
+        if not api_key:
+            raise ValueError("GEMINI_API_KEY environment variable is not set")
+        _client = genai.Client(api_key=api_key)
+    return _client
+
 
 SYSTEM_INSTRUCTION = (
     "You are FinnacleDesk, the FinWorks Finance help desk. Use the tools to answer. "
@@ -41,10 +61,62 @@ async def list_tools(session: ClientSession) -> list[dict]:
     return [{"name": t.name, "description": t.description or "", "input_schema": t.inputSchema} for t in listed.tools]
 
 
-@retry(stop=stop_after_attempt(3), wait=wait_exponential(multiplier=1, min=1, max=4), reraise=True)
+def _is_retryable_error(exception):
+    """Check if an error should be retried.
+    
+    Don't retry:
+    - 400 Bad Request (client error, won't fix by retrying)
+    - 429 Resource Exhausted (quota issue, won't fix by retrying immediately)
+    - Other 4xx client errors
+    
+    Retry:
+    - 500+ server errors (transient)
+    - Network errors
+    """
+    if isinstance(exception, ClientError):
+        # Don't retry client errors (4xx) including quota exhaustion (429)
+        if 400 <= exception.status_code < 500:
+            return False
+    # Retry server errors and network issues
+    return True
+
+
+@retry(
+    stop=stop_after_attempt(3),
+    wait=wait_exponential(multiplier=1, min=2, max=10),
+    retry=retry_if_exception(_is_retryable_error),
+    reraise=True
+)
 async def _generate(contents, config):
-    client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
-    return await client.aio.models.generate_content(model=MODEL_NAME, contents=contents, config=config)
+    """Make one Gemini API call with retry logic for transient errors only."""
+    global _last_call_time
+    
+    # Simple rate limiting: ensure minimum interval between calls
+    async with _rate_limit_lock:
+        elapsed = time.time() - _last_call_time
+        if elapsed < _min_interval_seconds:
+            wait_time = _min_interval_seconds - elapsed
+            await __import__('asyncio').sleep(wait_time)
+        _last_call_time = time.time()
+    
+    client = _get_client()
+    try:
+        return await client.aio.models.generate_content(
+            model=MODEL_NAME,
+            contents=contents,
+            config=config
+        )
+    except ClientError as e:
+        # Enhance error message for quota issues
+        if e.status_code == 429:
+            raise ClientError(
+                e.status_code,
+                e.details,
+                e.response,
+                message=f"Gemini API quota exhausted. Status: {e.status_code}. "
+                        f"Check your quota at https://aistudio.google.com/app/apikey"
+            ) from e
+        raise
 
 
 @traceable(run_type="llm", name="gemini_agent_call",
