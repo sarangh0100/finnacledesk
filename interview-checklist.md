@@ -39,9 +39,11 @@ For each question, write two or three sentences in your own words, with one real
 Module 1: The architecture starts with the EMPLOYEE, then the CHAT AGENT, then the GUARDRAIL, then the AGENT LOOP, which consists of the AI MODEL, the KNOWLEDGE HANDBOOK, and the CODE. Here, this takes help from CODING RULES and HUMAN APPROVAL. Later, it feeds to RECORDS. This whole system comes under the AI G.U.I.D.E.
 Module 3a: We did the GuardRail and the MCP tool handling in this module. It sits outside of the AGent Loop. So only our code enforces the rules and does the rejection work.
 Module 3b: Here we monitor the messages passed.
+Module 6: We added evals scenraios.yaml file to check the responses. Also, we get the answers without making the AI Gemini calls because they are already recorded.
    
  2.
 Module 2: We can always check the citations to manually verify the AI results.
+Module 6: We added automated evals to verify the AI's responses against expected results. Now our tests run using previously recorded Geimini responses. Thus, we can get consistent correct results.
     
 3.
 Module 3a: The agent is not able to view another employee id's claims. It is not going to get that input only. Handled outside the agent loop with the help of GuardRail, which enforces the tool funciton we wrote the body of. The function get_my_expense_claims was used here.
@@ -68,6 +70,7 @@ Module 2: I dk what RAG costs. But the handbook vector matching takes time which
 Module 3a: 
 Module 3b: 
 Module 4: The image scanning takes the longest time to process. The claim evaluation cost isn't much, as the claim_rules is evaluated in python code itself, so few milliseconds.
+Module 6: Normally, the evals run in replay mode require almost no time, they are very quick. But, for times like updating the AI model, for example from Gemini 3.5 to some newer model, at that time we will run the evals again in live and recording mode, which take significant time. Even take hours to record and store.
  
 8.
 Moule 1: We wanted to add just one feature - the Gemini Call. For that, we needed to write down Functional Requirements and Guardrails. So one functionality produced so many features/guardrails to consider. We cloned the pre-existing Git repository into out local machine. We then made the necessary changes, documented the requirements, created an execution plan, an implementation plan, and then with the help of our companion Kiro, made the necessary changes and ran the tests. All the tests passed except one, which was skipped. We then committed to the repo with label Module 1 something. We created own repository (name: finnacledesk) on our own GitHub account and committed and pushed the tags. To finish off, we typed answers to interview questions, which are also going to be pushed into our GitHub repo.
@@ -76,3 +79,4 @@ Module 3a: We built the actual function, the get_expense_claims function which w
 Module 3b: We wrote into guard.py and agent.py. We handled max AI calls to 4, also made sure an employee can only read its own data, cannot view someone else's data. We got the Guard outside of the agent loop, so the AI model never gets another employee's data as input.
 Module 4: We built tha claim_rules.py file into the system so that FinnacleDesk is able to read through the images and then also evaluate on the claims, with 3 rules : Duplicate, Grade Limit, 30 Day Limit.
 Module 5: We built the manager approve / reject mechanism in the desk. Here, we formed two links each for approve and reject. Also learnt about UNIX timestamps. The link made of 4 parts - claim id, approve/reject, UNIX timestamp, and the HMAC signature 64 byte formed using the first three parts + secret key. We performed various security checks to make sure no link is tampered and the correct claim which is supposed to be approved by manager is approved/rejected. We We reviewed the pytest files as well to get a good understanding of how tests are written.
+Module 6: Here, we added automated evaluation (evals) scenarios in the desk. We also checked the evals on GitHub after out 'git push' commands on powershell. It made us better understand where exactly changes are made. And also verified the time taken to run the eval tests is significantly large.
